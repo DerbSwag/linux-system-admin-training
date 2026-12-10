@@ -1,0 +1,17 @@
+# Local evidence and lab materials
+/student-evidence/
+/instructor-only/
+/local-lab/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+*.qcow2
+*.vmdk
+*.vdi
+*.iso
+.vscode/
