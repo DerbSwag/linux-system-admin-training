@@ -1,6 +1,6 @@
 # Training Roadmap
 
-30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน ระยะ Phase 1 มีบทเรียน [M00](modules/M00-lab-setup/README.md) วันที่ 1–2 ส่วนวันที่ 3–30 เป็นแผนหลักสูตรที่จะพัฒนาต่อ
+30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน มี [M00](modules/M00-lab-setup/README.md) วันที่ 1–2 และ M01–M04 draft วันที่ 3–11 ส่วน M05–M11 วันที่ 12–30 อยู่ในแผนที่จะพัฒนาต่อ
 
 | วัน | สัปดาห์ | Module | งานฝึกและหลักฐาน |
 |---|---|---|---|
@@ -36,3 +36,14 @@
 | 30 | 6 | M11 | สาธิตแก้โจทย์ที่เปลี่ยนเงื่อนไข ยืนยัน recovery และส่ง incident report กับ handover |
 
 ทำ [Weekly review](templates/weekly-review.md) หลังวันที่ 5, 10, 15, 20, 25 และ 30 ใช้ [AI usage policy](docs/ai-usage-policy.md) และ [Learning method](docs/learning-method.md) ตั้งแต่ M00
+
+
+## LINUX-TRAINING-002 · เนื้อหาที่เพิ่ม
+
+เพิ่ม M01–M04 ตามวันที่ 3–11 ทุก module ใช้รูปแบบ 11 หัวข้อ มี guided/independent labs, คำใบ้สามระดับและ cleanup/recovery โดย M01 มี synthetic log fixture ส่วน M02 ตรวจ allowed/denied access ด้วย non-root, M03 ใช้ synthetic accounts และ M04 จำกัดที่ approved packages กับ learner-owned processes README เพิ่ม navigation ตามเนื้อหาที่มีจริง
+
+## Validation status · LINUX-TRAINING-002
+
+Ubuntu runtime validation เป็น NOT_RUN ต้องใช้ VM ที่เจ้าของยืนยันก่อนทดสอบ สถานะ draft ของทุกบทเรียนยังรอการ walkthrough กับผู้เริ่มต้น การตรวจ static ครอบคลุม Markdown, relative links, UTF-8/LF, Bash syntax, module sections, days/time, fixture safety, rubric และ scope ผล static ผ่าน inventory 35 ไฟล์ (เพิ่ม 9 แก้ 2), Markdown 29 ไฟล์, relative links/anchors 80 รายการ, UTF-8/LF ทุกไฟล์ และ Bash syntax ของ 25 code blocks กับ preflight เดิม ทุก module มีครบ 11 หัวข้อและจัดเวลา 150 นาทีต่อวัน Rubric เดิมรวม 100 คะแนนไม่เปลี่ยน Synthetic fixture ผ่าน schema และ sensitive-data review ไม่พบ patterns ที่ตรวจ Git diff และ safety/cleanup ผ่านการ review
+
+ShellCheck เป็น NOT_RUN เพราะไม่พบเครื่องมือ Simulated validation เป็น NOT_RUN ส่วน Windows Git Bash ใช้ตรวจ syntax เท่านั้น Ubuntu runtime และ beginner walkthrough เป็น NOT_RUN รอ VM authorization และต้องตรวจ expected outputs กับเวลาที่ใช้จริงก่อนถือว่า runtime-ready

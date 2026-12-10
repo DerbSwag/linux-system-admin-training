@@ -13,7 +13,18 @@
 
 ## Phase 1 Foundation
 
-ชุดนี้มีคู่มือ lab, บทเรียน M00, Bash preflight แบบอ่านอย่างเดียว, เกณฑ์การประเมิน และแบบฟอร์มส่งงาน Roadmap ระบุแผนตั้งแต่ M00 ถึง M11 โดยเนื้อหาบทเรียนระยะนี้ครอบคลุม M00
+ชุดนี้มีคู่มือ lab, บทเรียน M00, Bash preflight แบบอ่านอย่างเดียว, เกณฑ์การประเมิน และแบบฟอร์มส่งงาน Roadmap ระบุแผนตั้งแต่ M00 ถึง M11 โดย M00 เป็น draft และ M01–M04 มีเนื้อหา draft สำหรับวันที่ 3–11 รอทดสอบบน Ubuntu VM
+
+## บทเรียน Days 3–11
+
+| วัน | บทเรียน | งานฝึก |
+|---|---|---|
+| 3–5 | [M01 Linux Fundamentals](modules/M01-linux-fundamentals/README.md) | path, text tools, synthetic log analysis, editors และ Git scratch repo |
+| 6–7 | [M02 Filesystem and Permissions](modules/M02-filesystem-permissions/README.md) | links, modes, umask และ allowed/denied access |
+| 8–9 | [M03 User and Group Management](modules/M03-user-management/README.md) | บัญชีสังเคราะห์และ shared directory ภายใต้การอนุมัติ |
+| 10–11 | [M04 Package and Process Management](modules/M04-package-process/README.md) | approved package และ process ที่สร้างเอง |
+
+ใช้ Ubuntu Bash ตาม label ในบทเรียน เก็บหลักฐานแบบส่วนตัว ทุก module มีโจทย์อิสระ คำใบ้สามระดับและ recovery instructions ดูสถานะการตรวจใน [Roadmap](TRAINING_ROADMAP.md)
 
 ## สิทธิ์การใช้งาน
 
