@@ -13,9 +13,9 @@
 
 ## Phase 1 Foundation
 
-ชุดนี้มีคู่มือ lab, บทเรียน M00, Bash preflight แบบอ่านอย่างเดียว, เกณฑ์การประเมิน และแบบฟอร์มส่งงาน Roadmap ระบุแผนตั้งแต่ M00 ถึง M11 โดย M00 เป็น draft และ M01–M04 มีเนื้อหา draft สำหรับวันที่ 3–11 รอทดสอบบน Ubuntu VM
+ชุดนี้มีคู่มือ lab, บทเรียน M00, Bash preflight แบบอ่านอย่างเดียว, เกณฑ์การประเมิน และแบบฟอร์มส่งงาน Roadmap ระบุแผนตั้งแต่ M00 ถึง M11 โดย M00 เป็น draft และ M01–M08 มีเนื้อหา draft สำหรับวันที่ 3–22 รอทดสอบบน Ubuntu VM
 
-## บทเรียน Days 3–11
+## บทเรียน Days 3–22
 
 | วัน | บทเรียน | งานฝึก |
 |---|---|---|
@@ -23,6 +23,10 @@
 | 6–7 | [M02 Filesystem and Permissions](modules/M02-filesystem-permissions/README.md) | links, modes, umask และ allowed/denied access |
 | 8–9 | [M03 User and Group Management](modules/M03-user-management/README.md) | บัญชีสังเคราะห์และ shared directory ภายใต้การอนุมัติ |
 | 10–11 | [M04 Package and Process Management](modules/M04-package-process/README.md) | approved package และ process ที่สร้างเอง |
+| 12–14 | [M05 Systemd and Logging](modules/M05-systemd-logging/README.md) | synthetic service, journal และ recovery |
+| 15–17 | [M06 Linux Networking](modules/M06-networking/README.md) | layered troubleshooting และ Netplan sandbox/console recovery |
+| 18–19 | [M07 SSH and Basic Security](modules/M07-ssh-security/README.md) | host trust, key-only login, SSH/UFW validation และ recovery |
+| 20–22 | [M08 Storage, Backup and Restore](modules/M08-storage-backup/README.md) | bounded loopback image และ verified restore |
 
 ใช้ Ubuntu Bash ตาม label ในบทเรียน เก็บหลักฐานแบบส่วนตัว ทุก module มีโจทย์อิสระ คำใบ้สามระดับและ recovery instructions ดูสถานะการตรวจใน [Roadmap](TRAINING_ROADMAP.md)
 

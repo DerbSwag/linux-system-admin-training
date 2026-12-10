@@ -1,6 +1,6 @@
 # Training Roadmap
 
-30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน มี [M00](modules/M00-lab-setup/README.md) วันที่ 1–2 และ M01–M04 draft วันที่ 3–11 ส่วน M05–M11 วันที่ 12–30 อยู่ในแผนที่จะพัฒนาต่อ
+30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน มี [M00](modules/M00-lab-setup/README.md) วันที่ 1–2 และ M01–M08 draft วันที่ 3–22 ส่วน M09–M11 วันที่ 23–30 อยู่ในแผนที่จะพัฒนาต่อ
 
 | วัน | สัปดาห์ | Module | งานฝึกและหลักฐาน |
 |---|---|---|---|
@@ -47,3 +47,16 @@
 Ubuntu runtime validation เป็น NOT_RUN ต้องใช้ VM ที่เจ้าของยืนยันก่อนทดสอบ สถานะ draft ของทุกบทเรียนยังรอการ walkthrough กับผู้เริ่มต้น การตรวจ static ครอบคลุม Markdown, relative links, UTF-8/LF, Bash syntax, module sections, days/time, fixture safety, rubric และ scope ผล static ผ่าน inventory 35 ไฟล์ (เพิ่ม 9 แก้ 2), Markdown 29 ไฟล์, relative links/anchors 80 รายการ, UTF-8/LF ทุกไฟล์ และ Bash syntax ของ 25 code blocks กับ preflight เดิม ทุก module มีครบ 11 หัวข้อและจัดเวลา 150 นาทีต่อวัน Rubric เดิมรวม 100 คะแนนไม่เปลี่ยน Synthetic fixture ผ่าน schema และ sensitive-data review ไม่พบ patterns ที่ตรวจ Git diff และ safety/cleanup ผ่านการ review
 
 ShellCheck เป็น NOT_RUN เพราะไม่พบเครื่องมือ Simulated validation เป็น NOT_RUN ส่วน Windows Git Bash ใช้ตรวจ syntax เท่านั้น Ubuntu runtime และ beginner walkthrough เป็น NOT_RUN รอ VM authorization และต้องตรวจ expected outputs กับเวลาที่ใช้จริงก่อนถือว่า runtime-ready
+
+
+## LINUX-TRAINING-003 · เนื้อหาที่เพิ่ม
+
+เพิ่ม M05–M08 สำหรับวันที่ 12–22 วันละประมาณ 150 นาที ทุก module มี 11 หัวข้อ guided/independent exercises, progressive hints และ cleanup/recovery M05 มี synthetic systemd unit/script, M06 มี sandbox Netplan YAML, M07 มี validation-only sshd config และ M08 ใช้ regular loopback image ขนาด 64 MiB พร้อม archive/content verification แยกกัน README เพิ่ม navigation ตามเนื้อหาที่มีจริง
+
+ก่อนเปลี่ยนระบบต้องให้ผู้สอนอนุมัติ Networking/SSH ต้องมี console และ recovery checkpoint Storage format จำกัดเฉพาะ regular image ที่ตรวจ type/size แล้ว Instructor solutions และหลักฐานผู้เรียนอยู่ใน private channels
+
+## Validation status · LINUX-TRAINING-003
+
+Ubuntu runtime, service/Netplan/sshd semantic validation และ beginner walkthrough เป็น NOT_RUN รอ VM identity และ authorization ผล Windows Bash syntax ไม่ยืนยัน Linux runtime readiness ผล static ผ่าน inventory 47 ไฟล์ (เพิ่ม 12 แก้ 2 จาก baseline M01–M04), Markdown 37 ไฟล์ และ relative links/anchors 105 รายการ ทุกไฟล์เป็น UTF-8 ไม่มี BOM และใช้ LF Bash syntax ผ่าน 49 fenced blocks กับ shell scripts 2 ไฟล์ ส่วน PowerShell AST syntax ผ่าน 3 blocks YAML fixture ผ่าน parser/schema ด้วย PyYAML ที่มีอยู่ Unit และ sshd fixtures ผ่านการตรวจโครงสร้างใน source ทุก module ครบ 11 หัวข้อ ครอบคลุมวัน 12–22 วันละ 150 นาที และ rubric เดิมรวม 100 คะแนน
+
+Safety/recovery และ diff review ครอบคลุม synthetic service, Netplan sandbox, console checkpoints, key privacy, UFW source scope และ bounded image/restore checks Sensitive-data scan ไม่พบ patterns ที่ตรวจและ IPv4 literal มีเฉพาะ loopback ไม่มี instructor-only answers ในไฟล์ใหม่ ShellCheck และ simulated validation เป็น NOT_RUN ไม่มีการติดตั้งเครื่องมือหรือแก้ infrastructure การทดสอบ service, Netplan, sshd, UFW, mount/restore จริง และเวลาเรียนจริงยังรอ Ubuntu VM ที่อนุมัติ

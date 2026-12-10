@@ -1,0 +1,14 @@
+[Unit]
+Description=Synthetic Linux training M05 heartbeat
+
+[Service]
+Type=simple
+User=lt05svc
+Group=lt05svc
+ExecStart=/bin/bash /usr/local/libexec/linux-training-M05/demo.sh
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
