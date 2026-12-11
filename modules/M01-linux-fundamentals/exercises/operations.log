@@ -1,0 +1,10 @@
+2026-01-12T09:00:00Z level=INFO service=archive event=start job=demo-a
+2026-01-12T09:01:00Z level=WARN service=archive event=retry job=demo-a
+2026-01-12T09:02:00Z level=ERROR service=archive event=write_failed job=demo-a
+2026-01-12T09:03:00Z level=INFO service=web event=request_ok job=demo-b
+2026-01-12T09:04:00Z level=WARN service=web event=slow_request job=demo-b
+2026-01-12T09:05:00Z level=INFO service=archive event=retry_started job=demo-a
+2026-01-12T09:06:00Z level=ERROR service=archive event=write_failed job=demo-a
+2026-01-12T09:07:00Z level=INFO service=archive event=recovered job=demo-a
+2026-01-12T09:08:00Z level=INFO service=web event=request_ok job=demo-c
+2026-01-12T09:09:00Z level=INFO service=archive event=complete job=demo-a
