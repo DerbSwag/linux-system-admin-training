@@ -129,41 +129,80 @@ fi
 
 ### วัน 21 · Backup และ restore
 
-จาก directory backup สร้าง content manifest แล้วสร้าง archive ให้ผู้สอนยืนยัน mount mapping และชื่อ output ใหม่ก่อน หาก backup.tgz มีอยู่แล้วให้หยุดเพื่อรักษา backup เดิม
+ผู้สอนยืนยัน mount mapping, source คงที่ระหว่าง backup และ directory backup ที่เป็นของผู้เรียนก่อนเริ่ม Procedure ต่อไปตรวจทั้ง legacy archive/manifest และ verified-set ก่อนเขียน evidence สร้างไฟล์สามรายการใน staging directory แล้ว publish เป็น backup/verified-set พร้อมกันเมื่อทุกขั้นสำเร็จ ไม่เขียนทับชุดเดิม เมื่อมี conflict ให้หยุด เก็บชุดเดิมไว้และให้ผู้สอนเลือก backup directory ใหม่สำหรับรอบถัดไป หากเปลี่ยน backup directory ให้ปรับ verify/restore paths ทั้งหมดไปยัง verified-set ของรอบเดียวกัน สำหรับ legacy archive/manifest ให้ผู้สอนยืนยันคู่ไฟล์เดิมและใช้ paths เดิมเพื่อกู้ ไม่ย้ายหรือ regenerate หลักฐานเดิมอัตโนมัติ
 
 ```bash
-(
-    cd "$HOME/linux-training/M08/mount/data" &&
-    sha256sum ./*.txt > "$HOME/linux-training/M08/backup/expected-content.sha256"
+create_training_backup() (
+    if (( $# != 2 )); then
+        printf 'Usage: create_training_backup SOURCE_DIRECTORY BACKUP_DIRECTORY\n' >&2
+        exit 2
+    fi
+    source_dir=$1
+    backup_dir=$2
+    if [[ $source_dir != /* || $backup_dir != /* ]] ||
+       ! test -d "$source_dir" || test -L "$source_dir" ||
+       ! test -d "$backup_dir" || test -L "$backup_dir" ||
+       ! test -O "$backup_dir"; then
+        printf 'Source or backup directory checkpoint mismatch; stop\n' >&2
+        exit 2
+    fi
+    bundle="$backup_dir/verified-set"
+    umask 077
+    lock_dir="$backup_dir/.linux-training-M08.lock"
+    mkdir -- "$lock_dir" || exit 3
+    staged=''
+    trap 'if test -n "$staged"; then rm -f -- "$staged/expected-content.sha256" "$staged/backup.tgz" "$staged/backup.tgz.sha256"; rmdir -- "$staged"; fi; rmdir -- "$lock_dir"' EXIT
+    for name in backup.tgz expected-content.sha256 backup.tgz.sha256 verified-set; do
+        if test -e "$backup_dir/$name" || test -L "$backup_dir/$name"; then
+            printf 'Existing backup evidence found; stop without writing\n' >&2
+            exit 2
+        fi
+    done
+    staged=$(mktemp -d "$backup_dir/.M08-backup.XXXXXX") || exit 3
+    (
+        cd "$source_dir" &&
+        sha256sum -- ./*.txt
+    ) > "$staged/expected-content.sha256" || exit 3
+    tar -czf "$staged/backup.tgz" -C "$source_dir" . || exit 3
+    gzip -t "$staged/backup.tgz" || exit 3
+    (
+        cd "$source_dir" &&
+        sha256sum -c "$staged/expected-content.sha256"
+    ) || exit 3
+    (
+        cd "$staged" &&
+        sha256sum backup.tgz > backup.tgz.sha256 &&
+        sha256sum -c backup.tgz.sha256
+    ) || exit 3
+    mv -T -- "$staged" "$bundle" || exit 3
+    staged=''
+    printf 'Verified backup set published; inspect and restore separately\n'
 )
-cd "$HOME/linux-training/M08/backup"
-if ! test -e backup.tgz; then
-    tar -czf backup.tgz -C "$HOME/linux-training/M08/mount/data" .
-    tar_rc=$?
-    printf 'tar exit=%s\n' "$tar_rc"
-else
-    printf 'Archive exists; stop and inspect\n'
-fi
+
+create_training_backup "$HOME/linux-training/M08/mount/data" "$HOME/linux-training/M08/backup"
+backup_rc=$?
+printf 'backup exit=%s\n' "$backup_rc"
 ```
 
-ถ้า tar nonzero ให้หยุด ไม่ใช้ archive ที่ยังยืนยันไม่ได้ เมื่อผ่านแล้ว
+คาดว่า exit 0 และได้ verified-set ที่มี archive, expected content manifest และ archive checksum ครบ Exit 2 หมายถึง input/conflict และ 3 คือ operation failure ถ้าไม่ใช่ 0 ให้หยุดก่อน verify/restore ห้ามคัดลอก manifest จาก source ใหม่ทับชุดเดิม Lock/staging ที่ค้างหลังไฟดับหรือ kill ต้องให้ผู้สอนตรวจผู้ใช้งานก่อน cleanup เฉพาะไฟล์ชั่วคราวที่ procedure สร้าง ห้ามลบ verified-set เพื่อให้ retry ผ่าน
 
 ```bash
-cd "$HOME/linux-training/M08/backup"
+cd "$HOME/linux-training/M08/backup/verified-set" &&
 gzip -t backup.tgz &&
-sha256sum backup.tgz > backup.tgz.sha256 &&
 sha256sum -c backup.tgz.sha256 &&
 tar -tzf backup.tgz
 ```
+
+ใช้ mv -T publish ทั้ง directory ภายใน filesystem เดียวกันหลังสร้าง manifest/archive/checksum ผ่านครบ ชื่อ verified-set ที่มีอยู่แล้วถือเป็น conflict เสมอ ไม่ใช่จุดให้ overwrite อ่าน man mktemp และ mv กับผู้สอน Procedure นี้สร้างเพียงชุด backup ใหม่ ไม่ format, mount หรือแก้ดิสก์
 
 คาดว่า gzip ผ่านและ archive checksum เป็น OK ตรวจรายชื่อว่ามีเฉพาะ fixture ภายใน . ไม่มี absolute path, .. หรือ symlink ที่ไม่คาดคิด Restore เฉพาะ archive ที่สร้างและตรวจเองเท่านั้น
 
 ```bash
 mkdir "$HOME/linux-training/M08/restore" &&
-tar -xzf "$HOME/linux-training/M08/backup/backup.tgz" -C "$HOME/linux-training/M08/restore"
+tar -xzf "$HOME/linux-training/M08/backup/verified-set/backup.tgz" -C "$HOME/linux-training/M08/restore"
 (
     cd "$HOME/linux-training/M08/restore" &&
-    sha256sum -c "$HOME/linux-training/M08/backup/expected-content.sha256"
+    sha256sum -c "$HOME/linux-training/M08/backup/verified-set/expected-content.sha256"
 )
 stat -c '%a %U %G %n' "$HOME/linux-training/M08/restore/"*.txt
 cat "$HOME/linux-training/M08/restore/assets.txt"
@@ -179,7 +218,7 @@ rsync -av --dry-run "$HOME/linux-training/M08/mount/data/" "$HOME/linux-training
 rsync -av "$HOME/linux-training/M08/mount/data/" "$HOME/linux-training/M08/rsync-restore/"
 (
     cd "$HOME/linux-training/M08/rsync-restore" &&
-    sha256sum -c "$HOME/linux-training/M08/backup/expected-content.sha256"
+    sha256sum -c "$HOME/linux-training/M08/backup/verified-set/expected-content.sha256"
 )
 ```
 

@@ -87,22 +87,104 @@ if ($LASTEXITCODE -ne 0) { throw 'Public key transfer failed' }
 
 ### Ubuntu Bash · อนุญาต key ในบัญชี training
 
-ผู้สอนอนุมัติการเปลี่ยน authorized_keys และเก็บ backup เดิมแบบส่วนตัวก่อนเริ่ม ตรวจไฟล์ public ที่ได้รับว่ามี key เดียวและ fingerprint ตรง workstation จากนั้นเพิ่มแบบรักษารายการเดิม
+ผู้สอนอนุมัติการเปลี่ยน authorized_keys และเก็บ backup เดิมแบบส่วนตัวก่อนเริ่ม ตรวจว่าไฟล์ public มี key เดียวและ fingerprint ตรง workstation ใช้ procedure ต่อไปนี้ด้วยบัญชีเจ้าของ SSH directory เท่านั้น โดยไม่ใช้ sudo รองรับ Ed25519 public key แบบหนึ่งบรรทัดและ LF ตาม key ที่สร้างในบทเรียน หากไฟล์เป็น CRLF ให้ผู้สอนตรวจและแปลงสำเนา public file ก่อน ห้ามส่ง private key
+
+Procedure ตรวจ input ก่อนแก้ไฟล์ ใช้ SHA-256 fingerprint จาก OpenSSH เป็นตัวตรวจ duplicate โดยไม่อาศัย comment คัดลอก bytes เดิมไป temporary file เพิ่ม newline คั่นเมื่อเดิมไม่ว่าง แล้วแทนไฟล์เมื่อเขียนสำเร็จ จึงรักษารายการเดิมแม้ไม่มี trailing newline หากมี newline อยู่แล้วอาจมี blank separator เพิ่มหนึ่งบรรทัด ซึ่ง OpenSSH ข้ามได้ บัญชีเดิมต้องเป็น owner และ group เดิมต้องตั้งให้ temporary file ได้ก่อน publish ใช้ mode 700/600 ไม่มีการ chown ไปบัญชีอื่น ให้ผู้สอนช่วยอ่าน guarded procedure นี้ ส่วน functions/error handling จะฝึกเต็มใน M09
+
+ก่อนเรียก procedure ให้ใช้ **Ubuntu Bash** อ่าน fingerprint ของ public file ที่รับมา แล้วให้ผู้สอนเทียบกับ Windows fingerprint ที่ยืนยันไว้ หากไม่ตรงหรือชนิดไฟล์ไม่ใช่ public key ที่มอบหมายให้หยุด
 
 ```bash
-ssh-keygen -lf "$HOME/training-m07.pub"
-mkdir -p "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
-touch "$HOME/.ssh/authorized_keys"
-chmod 600 "$HOME/.ssh/authorized_keys"
-grep -qxF -f "$HOME/training-m07.pub" "$HOME/.ssh/authorized_keys"
-key_lookup_rc=$?
-case "$key_lookup_rc" in
-    0) printf 'Public key already authorized\n' ;;
-    1) cat "$HOME/training-m07.pub" >> "$HOME/.ssh/authorized_keys" ;;
-    *) printf 'Key lookup failed; stop without appending\n' ;;
-esac
+ssh-keygen -E sha256 -lf "$HOME/training-m07.pub"
 ```
+
+เมื่อผู้สอนยืนยัน fingerprint แล้วจึงทำ guarded procedure ต่อไปนี้
+
+```bash
+authorize_training_key() (
+    set -o pipefail
+    if (( $# != 2 )); then
+        printf 'Usage: authorize_training_key PUBLIC_FILE SSH_DIRECTORY\n' >&2
+        exit 2
+    fi
+    public_file=$1
+    ssh_dir=$2
+    auth_file="$ssh_dir/authorized_keys"
+    if [[ $public_file != *.pub ]] || ! test -f "$public_file" ||
+       test -L "$public_file" || ! test -r "$public_file"; then
+        printf 'Expected one readable public-key file; stop\n' >&2
+        exit 2
+    fi
+    key_text=$(cat -- "$public_file") || exit 3
+    if [[ $key_text == *$'\n'* || $key_text == *$'\r'* ]] ||
+       ! read -r key_type key_blob key_comment <<< "$key_text" ||
+       [[ $key_type != ssh-ed25519 || -z $key_blob ]] ||
+       ! ssh-keygen -lf "$public_file" >/dev/null 2>&1; then
+        printf 'Expected one valid Ed25519 public key; stop\n' >&2
+        exit 2
+    fi
+    umask 077
+    if test -L "$ssh_dir"; then
+        exit 2
+    fi
+    if ! test -e "$ssh_dir"; then
+        mkdir -m 700 -- "$ssh_dir" || exit 3
+    fi
+    if ! test -d "$ssh_dir" || ! test -O "$ssh_dir"; then
+        printf 'SSH directory ownership mismatch; stop\n' >&2
+        exit 2
+    fi
+    chmod 700 -- "$ssh_dir" || exit 3
+    lock_dir="$ssh_dir/.linux-training-M07.lock"
+    mkdir -- "$lock_dir" || exit 3
+    staged=''
+    trap 'if test -n "$staged"; then rm -f -- "$staged"; fi; rmdir -- "$lock_dir"' EXIT
+    if test -L "$auth_file" ||
+       { test -e "$auth_file" && { ! test -f "$auth_file" || ! test -O "$auth_file"; }; }; then
+        printf 'authorized_keys type or ownership mismatch; stop\n' >&2
+        exit 2
+    fi
+    if ! new_fingerprint=$(ssh-keygen -E sha256 -lf "$public_file" | awk 'NR == 1 {print $2}'); then
+        exit 3
+    fi
+    if test -e "$auth_file"; then
+        meaningful_lines=$(awk 'NF && $1 !~ /^#/ {count++} END {print count + 0}' "$auth_file") || exit 3
+        if [[ $meaningful_lines != 0 ]]; then
+            existing_keys=$(ssh-keygen -E sha256 -lf "$auth_file" 2>/dev/null) || exit 3
+            key_matches=$(awk -v fingerprint="$new_fingerprint" '
+                $2 == fingerprint {found = 1}
+                END {print found + 0}
+            ' <<< "$existing_keys") || exit 3
+            if [[ $key_matches == 1 ]]; then
+                chmod 600 -- "$auth_file" || exit 3
+                printf 'Public key already present; content preserved\n'
+                exit 0
+            fi
+            [[ $key_matches == 0 ]] || exit 3
+        fi
+    fi
+    staged=$(mktemp "$ssh_dir/.authorized_keys.M07.XXXXXX") || exit 3
+    if test -e "$auth_file"; then
+        cat -- "$auth_file" > "$staged" || exit 3
+        if test -s "$auth_file"; then
+            printf '\n' >> "$staged" || exit 3
+        fi
+        chgrp --reference="$auth_file" -- "$staged" || exit 3
+    fi
+    printf '%s %s\n' "$key_type" "$key_blob" >> "$staged" || exit 3
+    chmod 600 -- "$staged" || exit 3
+    mv -T -- "$staged" "$auth_file" || exit 3
+    staged=''
+    printf 'Public key added; verify a new key-only SSH session\n'
+)
+
+authorize_training_key "$HOME/training-m07.pub" "$HOME/.ssh"
+authorize_rc=$?
+printf 'authorize exit=%s\n' "$authorize_rc"
+```
+
+ใน procedure นี้ -E sha256 เลือกชนิด fingerprint, mktemp สร้างไฟล์สุ่มภายใน SSH directory, chgrp --reference รักษา group ของไฟล์เดิม และ mv -T แทน path เป้าหมายหลังเขียนสำเร็จ trap ลบเฉพาะ temporary file และ lock ที่ procedure สร้าง อ่าน man ssh-keygen, mktemp, chgrp, mv และ help trap กับผู้สอน หาก ownership/group ไม่ตรงให้หยุดแทนการใช้ sudo ข้าม guard
+
+คาดว่า exit 0 เมื่อเพิ่มสำเร็จหรือพบ fingerprint เดิม Exit 2 คือ input/type/ownership ไม่ตรง และ 3 คือ read/write/lock failure ตรวจ error ก่อนทำต่อ การเรียกซ้ำต้องไม่เพิ่ม key แม้ comment ต่างกัน และไม่เพิ่ม key ซ้ำที่มี restrictions อยู่แล้ว หาก OpenSSH อ่านรายการเดิมไม่ได้ให้หยุดขอผู้สอน Lock ที่ค้างหลัง interruption ต้องให้ผู้สอนยืนยันว่าไม่มี procedure กำลังทำงานก่อนลบเฉพาะ directory ว่างนั้น ห้ามแก้ authorized_keys พร้อมกันผ่าน editor ขณะรัน procedure
 
 คาดว่า permissions ตรงและมี key ที่อนุมัติแล้ว อย่าแสดง authorized_keys ทั้งไฟล์ในหลักฐาน จาก **Windows PowerShell** เปิด session ใหม่โดยคง session เดิมกับ console ไว้
 
