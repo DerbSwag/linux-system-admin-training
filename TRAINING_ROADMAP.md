@@ -75,3 +75,14 @@ Static validation ผ่าน inventory 58 ไฟล์ (เพิ่ม 11 แ
 Non-destructive simulated validation ผ่าน 27 กรณีใน Windows Git Bash โดยใช้ exported functions แทน date/systemctl/df/nproc/free/awk/command ตามกรณี ครอบคลุม health-check 22 cases และ system-info 5 cases รวม normal, threshold boundary, failure, malformed output, command nonzero ที่ยังพิมพ์ตัวเลข, missing tool, invalid arguments และ exit precedence ไม่ได้ query service หรือเปลี่ยน schedule จริง
 
 Sensitive-data/synthetic fixture, read-only script scope, loopback Nginx config, Docker privilege/resource limits, recovery และ diff review ผ่านตรวจ ShellCheck เป็น NOT_RUN เพราะไม่มีเครื่องมือ Cron entry ตรวจได้เฉพาะรูปแบบ static ยังไม่ได้ติดตั้ง schedule Ubuntu runtime, Nginx/Docker deployment, cron scheduling และ beginner walkthrough เป็น NOT_RUN รอ VM authorization ผล Windows Bash syntax/simulated command outputs ไม่ยืนยัน service recovery บน Ubuntu
+
+
+## LINUX-TRAINING-005B · Remediation Implemented
+
+M07 แก้การ append ที่อาจรวม key สองบรรทัด โดย validate Ed25519 public input, ยืนยัน fingerprint กับผู้สอน, ตรวจ duplicate ผ่าน SHA-256 fingerprint ที่ OpenSSH อ่าน และเตรียม bytes เดิมพร้อม newline separator ใน temporary file ก่อนแทน authorized_keys รักษา owner โดยรับเฉพาะไฟล์ของผู้รัน คง group เดิมและใช้ modes 700/600 ข้อมูลเดิมไม่ถูกเขียนทับเมื่อ validation/staging/publish ล้มเหลว ไม่มี private-key copy
+
+M08 ย้าย conflict checks ก่อนสร้าง archive/manifest ตรวจ legacy artifacts และ verified-set ที่มีอยู่แล้ว สร้าง evidence สามไฟล์ใน staging directory และ publish เป็น backup/verified-set หลังสร้างและตรวจสำเร็จครบ Restore paths ใช้ expected-content.sha256 เดิมในชุดนั้น ไม่มีการ regenerate expected checksums ระหว่าง verify ชุดเดิมไม่ถูกทับเมื่อ retry หรือ operation fail
+
+Regression ด้วย disposable synthetic files ผ่าน 26 กรณี ครอบคลุม missing/empty/no-newline authorized_keys, duplicate/repeat/restricted keys, comment handling, invalid/private-shaped input, staging/write failures และ backup normal/conflict/repeat/operation failures พร้อม checksum-verified restore Existing read-only health-check/system-info simulations ผ่านซ้ำ 27 กรณี รวม 53 checks การทดสอบเกิดใน Windows Git Bash และใช้ public key bytes สังเคราะห์ ไม่มี private key ที่ใช้งานได้ ไม่มีการแตะ .ssh จริงหรือ VM
+
+Ownership IDs ที่ host รายงานคงเดิมใน regression แต่ POSIX ownership/mode semantics, OpenSSH login และ backup บน mounted Ubuntu image ยังเป็น NOT_VERIFIED/NOT_RUN รอ Ubuntu VM ที่อนุมัติ Static validation ผ่าน 58 ไฟล์ UTF-8/LF, Markdown 44 ไฟล์, relative links/anchors 152 รายการ และ Bash syntax 65 blocks กับ shell scripts 4 ไฟล์ PowerShell AST syntax ผ่าน 7 blocks ตรวจครบ 12 modules × 11 หัวข้อ, 30 วัน, rubric เดิม 100 คะแนนและผ่าน 70/100 พร้อม Safety PASS ShellCheck เป็น NOT_RUN เพราะไม่มีเครื่องมือ ไม่มีการเพิ่ม module เปลี่ยน rubric หรือขยายตาราง 30 วัน
