@@ -11,6 +11,6 @@
 - [ ] **M06** แยกปัญหา interface, route, DNS, TCP และ HTTP
 - [ ] **M07** ใช้ SSH key และทดสอบสิทธิ์เข้าถึงด้วยบัญชี lab
 - [ ] **M08** สำรองและกู้ข้อมูลสังเคราะห์พร้อมตรวจ checksum และ permissions
-- [ ] **M09** เขียน Bash health check ทดสอบ exit status และตรวจการรันตามเวลา
-- [ ] **M10** ตรวจ Nginx และ container ด้วย HTTP response และ logs
-- [ ] **M11** วิเคราะห์ incident ยืนยันการกู้คืนและส่งต่อระบบด้วย run instructions
+- [ ] **M09** เขียน read-only Bash health check พร้อม input/error handling ทดสอบ exit status และยืนยัน user cron/cleanup โดยรักษางานเดิม
+- [ ] **M10** Validate Nginx ก่อน reload ตรวจ HTTP/recovery และ approved loopback-only container พร้อม resource limits, privilege awareness และ cleanup
+- [ ] **M11** วิเคราะห์ incident, ส่งมอบ service/health checks, checksum-verified restore และ changed-condition demonstration พร้อม incident report/handover และ Safety PASS

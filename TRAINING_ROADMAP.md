@@ -1,6 +1,6 @@
 # Training Roadmap
 
-30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน มี [M00](modules/M00-lab-setup/README.md) วันที่ 1–2 และ M01–M08 draft วันที่ 3–22 ส่วน M09–M11 วันที่ 23–30 อยู่ในแผนที่จะพัฒนาต่อ
+30 วันเรียน · 6 สัปดาห์ · สัปดาห์ละ 5 วัน · ประมาณ 2–3 ชั่วโมงต่อวัน มี M00–M11 ครบเป็น draft ครอบคลุมวันที่ 1–30 ตามตาราง สถานะ runtime validation และ beginner walkthrough ยังเป็น NOT_RUN
 
 | วัน | สัปดาห์ | Module | งานฝึกและหลักฐาน |
 |---|---|---|---|
@@ -60,3 +60,18 @@ ShellCheck เป็น NOT_RUN เพราะไม่พบเครื่อ
 Ubuntu runtime, service/Netplan/sshd semantic validation และ beginner walkthrough เป็น NOT_RUN รอ VM identity และ authorization ผล Windows Bash syntax ไม่ยืนยัน Linux runtime readiness ผล static ผ่าน inventory 47 ไฟล์ (เพิ่ม 12 แก้ 2 จาก baseline M01–M04), Markdown 37 ไฟล์ และ relative links/anchors 105 รายการ ทุกไฟล์เป็น UTF-8 ไม่มี BOM และใช้ LF Bash syntax ผ่าน 49 fenced blocks กับ shell scripts 2 ไฟล์ ส่วน PowerShell AST syntax ผ่าน 3 blocks YAML fixture ผ่าน parser/schema ด้วย PyYAML ที่มีอยู่ Unit และ sshd fixtures ผ่านการตรวจโครงสร้างใน source ทุก module ครบ 11 หัวข้อ ครอบคลุมวัน 12–22 วันละ 150 นาที และ rubric เดิมรวม 100 คะแนน
 
 Safety/recovery และ diff review ครอบคลุม synthetic service, Netplan sandbox, console checkpoints, key privacy, UFW source scope และ bounded image/restore checks Sensitive-data scan ไม่พบ patterns ที่ตรวจและ IPv4 literal มีเฉพาะ loopback ไม่มี instructor-only answers ในไฟล์ใหม่ ShellCheck และ simulated validation เป็น NOT_RUN ไม่มีการติดตั้งเครื่องมือหรือแก้ infrastructure การทดสอบ service, Netplan, sshd, UFW, mount/restore จริง และเวลาเรียนจริงยังรอ Ubuntu VM ที่อนุมัติ
+
+
+## LINUX-TRAINING-004 · เนื้อหาที่เพิ่ม
+
+เพิ่ม M09–M11 ครอบคลุมวันที่ 23–30 วันละ 150 นาที พร้อม guided/independent labs, progressive hints และ cleanup M09 มี read-only system-info/health-check scripts, argument validation, exit codes และ user cron ที่มี bounded logging M10 มี synthetic site และ loopback Nginx config พร้อม controlled recovery, approved Docker image/digest, resource/log limits และ privilege warning M11 รวม investigation, service delivery, checksum-verified restore, changed-condition assessment และ private handover
+
+เพิ่ม student-facing final-project brief ใช้ rubric เดิม 100 คะแนน ผ่าน 70/100 พร้อม Safety PASS Update README navigation และ Skills checklist ให้ตรงกับเนื้อหาจริง หลักสูตร M00–M11 ครบ 30 วันเป็น draft โดยไม่มีการเพิ่ม platform นอกขอบเขต
+
+## Validation status · LINUX-TRAINING-004
+
+Static validation ผ่าน inventory 58 ไฟล์ (เพิ่ม 11 แก้ 3 จาก baseline M05–M08), Markdown 44 ไฟล์ และ relative links/anchors 152 รายการ ทุกไฟล์เป็น UTF-8 ไม่มี BOM และ LF ตรวจ Bash syntax ผ่าน 64 fenced blocks กับ shell scripts 4 ไฟล์ และ PowerShell AST syntax ผ่าน 7 blocks ตรวจครบ M00–M11 ทั้ง 12 modules มี 11 หัวข้อตามมาตรฐานและ roadmap วันที่ 1–30 รูปแบบ rubric/final brief ตรงกันที่ 100 คะแนนและผ่าน 70/100 พร้อม Safety PASS
+
+Non-destructive simulated validation ผ่าน 27 กรณีใน Windows Git Bash โดยใช้ exported functions แทน date/systemctl/df/nproc/free/awk/command ตามกรณี ครอบคลุม health-check 22 cases และ system-info 5 cases รวม normal, threshold boundary, failure, malformed output, command nonzero ที่ยังพิมพ์ตัวเลข, missing tool, invalid arguments และ exit precedence ไม่ได้ query service หรือเปลี่ยน schedule จริง
+
+Sensitive-data/synthetic fixture, read-only script scope, loopback Nginx config, Docker privilege/resource limits, recovery และ diff review ผ่านตรวจ ShellCheck เป็น NOT_RUN เพราะไม่มีเครื่องมือ Cron entry ตรวจได้เฉพาะรูปแบบ static ยังไม่ได้ติดตั้ง schedule Ubuntu runtime, Nginx/Docker deployment, cron scheduling และ beginner walkthrough เป็น NOT_RUN รอ VM authorization ผล Windows Bash syntax/simulated command outputs ไม่ยืนยัน service recovery บน Ubuntu
