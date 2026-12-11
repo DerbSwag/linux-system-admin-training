@@ -1,0 +1,7 @@
+# Synthetic sandbox only. Generate with --root-dir; instructor maps real lab configuration separately.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    labdemo0:
+      dhcp4: true
